@@ -1,0 +1,34 @@
+---
+- name: Configure log rotation
+  hosts: custom_monitor
+  become: true
+
+  tasks:
+    - name: Install logrotate package
+      ansible.builtin.package:
+        name: logrotate
+        state: present
+    - name: Create log directory
+      ansible.builtin.file:
+        state: directory
+        name: "/var/log/{{ item.key }}"
+        mode: '0755'
+        # Not actuall specified
+        owner: root
+        group: root
+      loop: "{{ logrotate_configs | dict2items }}"
+    - name: Configure log rotation
+      ansible.builtin.copy:
+        dest: "/etc/logrotate.d/{{ item.key }}"
+        content: "{{ item.value }}"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ logrotate_configs | dict2items }}"
+      notify: Validate logrotate configuration
+
+  handlers:
+    - name: Validate logrotate configuration
+      ansible.builtin.command:
+        "logrotate --debug /etc/logrotate.d/{{ item.key }}"
+      loop: "{{ logrotate_configs | dict2items }}"

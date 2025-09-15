@@ -1,0 +1,20 @@
+---
+custom_monitor:
+  vars:
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: ssh_keys/sre-logrotate-0.pem
+    logrotate_configs:
+      custom-monitor: |
+        # Managed by Ansible
+        /var/log/custom-monitor/*.log {
+          daily
+          rotate 7
+          compress
+          notifempty
+          postrotate
+            systemctl custom-monitor.service reload
+          endscript
+        }
+  hosts:
+    sre-log-rotate:
+      ansible_host: 99.79.39.44
